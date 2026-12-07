@@ -218,6 +218,7 @@
       rebuilt = polyAdd(rebuilt, polyScale(basis[i], sol[i]));
       var u = unknowns[i];
       if (u.kind === 'linear') {
+        if (Math.abs(sol[i]) < 1e-12) continue;
         terms.push({ kind: 'linear', coef: sol[i], root: u.root, power: u.power, text: rat(sol[i]) + '/(' + linearFactorText(u.root) + ')' + (u.power > 1 ? '^' + u.power : '') });
       } else if (u.kind === 'quadX') {
         terms.push({ kind: 'quadX', coef: sol[i] });
@@ -230,10 +231,10 @@
     if (quad) {
       var qx = 0, qc = 0;
       for (i = 0; i < terms.length; i++) { if (terms[i].kind === 'quadX') qx = terms[i].coef; if (terms[i].kind === 'quadC') qc = terms[i].coef; }
-      quadText = '(' + rat(qx) + 'x ' + (qc < 0 ? '− ' + rat(-qc) : '+ ' + rat(qc)) + ')/(' + polyText(quad) + ')';
+      quadText = (Math.abs(qx) < 1e-12 && Math.abs(qc) < 1e-12) ? '' : '(' + rat(qx) + 'x ' + (qc < 0 ? '− ' + rat(-qc) : '+ ' + rat(qc)) + ')/(' + polyText(quad) + ')';
     }
     for (i = 0; i < terms.length; i++) {
-      if (terms[i].kind === 'quadX' || terms[i].kind === 'quadC') { if (!quadDone) { parts.push(quadText); quadDone = true; } continue; }
+      if (terms[i].kind === 'quadX' || terms[i].kind === 'quadC') { if (!quadDone) { if (quadText) parts.push(quadText); quadDone = true; } continue; }
       parts.push(terms[i].text);
     }
     var answer = parts.join(' + ').replace(/\+ −/g, '− ').replace(/\+ 0\/\(/g, '+ 0/(');
