@@ -231,7 +231,7 @@
     if (quad) {
       var qx = 0, qc = 0;
       for (i = 0; i < terms.length; i++) { if (terms[i].kind === 'quadX') qx = terms[i].coef; if (terms[i].kind === 'quadC') qc = terms[i].coef; }
-      quadText = (Math.abs(qx) < 1e-12 && Math.abs(qc) < 1e-12) ? '' : '(' + rat(qx) + 'x ' + (qc < 0 ? '− ' + rat(-qc) : '+ ' + rat(qc)) + ')/(' + polyText(quad) + ')';
+      quadText = (Math.abs(qx) < 1e-12 && Math.abs(qc) < 1e-12) ? '' : '(' + quadTopText(qx, qc) + ')/(' + polyText(quad) + ')';
     }
     for (i = 0; i < terms.length; i++) {
       if (terms[i].kind === 'quadX' || terms[i].kind === 'quadC') { if (!quadDone) { if (quadText) parts.push(quadText); quadDone = true; } continue; }
@@ -247,19 +247,36 @@
     }
     return {
       ok: true, num: num, den: den, groups: groups, quad: quad, terms: terms, answer: answer,
-      denominatorFactored: factoredText(groups, quad), rebuilt: rebuilt, worstError: worst,
+      denominatorFactored: factoredText(groups, quad, lead), rebuilt: rebuilt, worstError: worst,
       check: Math.abs(polyEval(rebuilt, 2.5) - polyEval(num, 2.5)) < 1e-6
     };
   }
 
-  function factoredText(groups, quad) {
+  // the top of the quadratic piece: "x + 2", "−x", "3/2x − 1", never "1x" or a trailing "+ 0"
+  function quadTopText(qx, qc) {
+    var out = '', mag;
+    if (Math.abs(qx) > 1e-12) {
+      mag = Math.abs(qx);
+      out += (qx < 0 ? '−' : '') + (Math.abs(mag - 1) < 1e-12 ? '' : rat(mag)) + 'x';
+    }
+    if (Math.abs(qc) > 1e-12) {
+      mag = Math.abs(qc);
+      out += (out === '' ? (qc < 0 ? '−' : '') : (qc < 0 ? ' − ' : ' + ')) + rat(mag);
+    }
+    return out === '' ? '0' : out;
+  }
+
+  function factoredText(groups, quad, lead) {
     var out = [], i;
     for (i = 0; i < groups.length; i++) {
       var body = '(' + linearFactorText(groups[i].root) + ')';
       out.push(groups[i].mult > 1 ? body + '^' + groups[i].mult : body);
     }
     if (quad) out.push('(' + polyText(quad) + ')');
-    return out.join('');
+    var text = out.join('');
+    // the factors above are the monic ones, so a leading number other than 1 has to be shown
+    if (lead !== undefined && Math.abs(lead - 1) > 1e-9) text = rat(lead) + text;
+    return text;
   }
 
   function roots(text) {
