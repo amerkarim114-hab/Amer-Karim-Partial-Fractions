@@ -92,6 +92,14 @@ test("refusals say why", () => {
   assert.match(P.decompose("x", "x^2 + 1").reason, /no whole-number or simple-fraction roots/);
 });
 
+test("the fraction is printed back exactly as it was typed", () => {
+  const r = P.decompose("x + 1", "2x^2 + x - 1");
+  assert.equal(r.ok, true);
+  assert.deepEqual(r.numInput, P.parsePoly("x + 1"), "the top is not halved on the way to the page");
+  assert.deepEqual(r.denInput, P.parsePoly("2x^2 + x - 1"));
+  assert.equal(P.polyText(r.numInput), "x + 1");
+});
+
 test("distinct linear factors", () => {
   const r = P.decompose("2x + 3", "x^2 + x - 2");
   assert.equal(r.ok, true);
