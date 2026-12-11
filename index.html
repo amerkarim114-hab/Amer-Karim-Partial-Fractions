@@ -78,7 +78,7 @@ $('btnPF').onclick = function(){
   var r = PFLib.decompose(String($('pnum').value), String($('pden').value));
   if (!r.ok) { fail($('outPF'), r.reason); return; }
   var rows = [
-    ['Fraction', '(' + PFLib.polyText(r.num) + ') / (' + PFLib.polyText(r.den) + ')'],
+    ['Fraction', '(' + PFLib.polyText(r.numInput) + ') / (' + PFLib.polyText(r.denInput) + ')'],
     ['Denominator factored', r.denominatorFactored],
     ['Split', r.answer]
   ];
