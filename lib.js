@@ -164,6 +164,8 @@
     var fact = rationalRoots(den);
     if (!fact.ok) return { ok: false, reason: fact.reason };
     if (!fact.roots.length) return { ok: false, reason: 'This denominator has no whole-number or simple-fraction roots, so it cannot be split into simple factors here.' };
+    // keep the two polynomials exactly as typed, for the page to print back
+    var numInput = num.slice(), denInput = den.slice();
     // work with the denominator made monic, and divide the top by its leading number too
     var lead = den[den.length - 1];
     var rest = den.map(function (v) { return v / lead; }), gi, gj;
@@ -246,7 +248,8 @@
       worst = Math.max(worst, Math.abs(polyEval(rebuilt, tx) - polyEval(num, tx)));
     }
     return {
-      ok: true, num: num, den: den, groups: groups, quad: quad, terms: terms, answer: answer,
+      ok: true, num: num, den: den, numInput: numInput, denInput: denInput,
+      groups: groups, quad: quad, terms: terms, answer: answer,
       denominatorFactored: factoredText(groups, quad, lead), rebuilt: rebuilt, worstError: worst,
       check: Math.abs(polyEval(rebuilt, 2.5) - polyEval(num, 2.5)) < 1e-6
     };
